@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>软件使用时长计时器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .auto-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #84fab0;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .add-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .add-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .add-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-form button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .add-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .quick-add {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-add-tag {
+            background: #f0f0f0;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-add-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .timers-list {
+            padding: 30px;
+        }
+
+        .timer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .timer-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .timer-item.running {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            box-shadow: 0 4px 15px rgba(132, 250, 176, 0.3);
+        }
+
+        .timer-info {
+            flex: 1;
+        }
+
+        .timer-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .timer-duration {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .timer-item.running .timer-duration {
+            color: #2d8a4e;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .timer-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .timer-btn.reset {
+            background: #dc3545;
+            color: white;
+        }
+
+        .timer-btn.delete {
+            background: #6c757d;
+            color: white;
+        }
+
+        .timer-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .total-section {
+            padding: 30px;
+            background: #f8f9fa;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .total-time {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 600px) {
+            .timer-item {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .timer-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏱️ 软件使用时长计时器</h1>
+            <p>自动监控你使用每个软件的时间</p>
+            <div class="auto-indicator">
+                <div class="pulse-dot"></div>
+                <span>自动监控中</span>
+            </div>
+        </div>
+
+        <div class="add-section">
+            <form class="add-form" id="addForm">
+                <input type="text" id="softwareName" placeholder="输入软件名称（如：Visual Studio Code）" required>
+                <button type="submit">添加计时器</button>
+            </form>
+            <div class="quick-add" id="quickAdd"></div>
+        </div>
+
+        <div class="timers-list" id="timersList">
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12,6 12,12 16,14"></polyline>
+                </svg>
+                <h3>还没有添加计时器</h3>
+                <p>在上方输入框添加软件名称开始计时吧！</p>
+            </div>
+        </div>
+
+        <div class="total-section">
+            <div class="total-label">所有软件总计时</div>
+            <div class="total-time" id="totalTime">00:00:00</div>
+        </div>
+    </div>
+
+    <script>
+        let timers = [];
+        const commonSoftware = [
+            'Visual Studio Code', 'Google Chrome', 'Safari', 'Firefox',
+            'Slack', 'Discord', 'Spotify', 'iTerm', 'Terminal',
+            'Finder', 'Xcode', 'Figma', 'Notion'
+        ];
+
+        function formatTime(seconds) {
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updateTotalTime() {
+            const total = timers.reduce((sum, timer) => sum + (timer.seconds || 0), 0);
+            document.getElementById('totalTime').textContent = formatTime(total);
+        }
+
+        function renderTimers() {
+            const list = document.getElementById('timersList');
+            
+            if (timers.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12,6 12,12 16,14"></polyline>
+                        </svg>
+                        <h3>还没有添加计时器</h3>
+                        <p>在上方输入框添加软件名称开始计时吧！</p>
+                    </div>
+                `;
+                updateTotalTime();
+                return;
+            }
+
+            list.innerHTML = timers.map(timer => `
+                <div class="timer-item ${timer.running ? 'running' : ''}" data-id="${timer.id}">
+                    <div class="timer-info">
+                        <div class="timer-name">${timer.name}</div>
+                        <div class="timer-duration">${formatTime(timer.seconds || 0)}</div>
+                    </div>
+                    <div class="timer-controls">
+                        <button class="timer-btn reset" onclick="resetTimer('${timer.id}')">重置</button>
+                        <button class="timer-btn delete" onclick="deleteTimer('${timer.id}')">删除</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateTotalTime();
+        }
+
+        function renderQuickAdd() {
+            const container = document.getElementById('quickAdd');
+            container.innerHTML = commonSoftware.map(name => 
+                `<span class="quick-add-tag" onclick="quickAddTimer('${name}')">${name}</span>`
+            ).join('');
+        }
+
+        async function quickAddTimer(name) {
+            if (window.electronAPI) {
+                timers = await window.electronAPI.addTimer(name);
+                renderTimers();
+            }
+        }
+
+        async function resetTimer(id) {
+            if (confirm('确定要重置这个计时器吗？')) {
+                const timer = timers.find(t => t.id === id);
+                if (timer) {
+                    timer.seconds = 0;
+                    if (window.electronAPI) {
+                        await window.electronAPI.saveTimers(timers);
+                    }
+                    renderTimers();
+                }
+            }
+        }
+
+        async function deleteTimer(id) {
+            if (confirm('确定要删除这个计时器吗？')) {
+                if (window.electronAPI) {
+                    timers = await window.electronAPI.deleteTimer(id);
+                    renderTimers();
+                }
+            }
+        }
+
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('softwareName');
+            if (input.value.trim() && window.electronAPI) {
+                timers = await window.electronAPI.addTimer(input.value.trim());
+                input.value = '';
+                renderTimers();
+            }
+        });
+
+        async function init() {
+            if (window.electronAPI) {
+                timers = await window.electronAPI.loadTimers();
+                renderTimers();
+                renderQuickAdd();
+
+                window.electronAPI.onTimerUpdate((updatedTimers) => {
+                    timers = updatedTimers;
+                    renderTimers();
+                });
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
